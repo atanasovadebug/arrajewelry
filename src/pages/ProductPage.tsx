@@ -45,6 +45,7 @@ export default function ProductPage() {
   const colorLabels: Record<string, string> = {
     'silver': 'Сребристо',
     'gold': 'Златисто',
+    'two-tone': 'Двуцветен (сребристо и златисто)',
   };
 
   const { data: product, isLoading, error } = useQuery({

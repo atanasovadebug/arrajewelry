@@ -136,10 +136,11 @@ export default function AdminPage() {
     }
   };
   
-  // Color/Finish options (for all jewelry)
+  // Color/Finish options; the mixed finish is available only for earrings.
   const colorOptions = [
     { value: 'silver', label: 'Сребристо' },
     { value: 'gold', label: 'Златисто' },
+    ...(subcategory === 'earrings' ? [{ value: 'two-tone', label: 'Двуцветен' }] : []),
   ];
 
   // Product variants state
@@ -922,6 +923,11 @@ export default function AdminPage() {
                             </button>
                           ))}
                         </div>
+                        {subcategory === 'earrings' && (
+                          <p className="text-xs text-muted-foreground">
+                            Двуцветен: комбинация от сребристо и златисто.
+                          </p>
+                        )}
                       </div>
 
                       {/* Variant stock grid - with sizes */}
