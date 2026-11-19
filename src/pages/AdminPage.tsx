@@ -14,6 +14,7 @@ import { Trash2, Plus, Upload, X, Edit2, ArrowLeft, Loader2, LogOut, Package, Sh
 import { Link } from 'react-router-dom';
 import type { User } from '@supabase/supabase-js';
 import { formatDualCurrency, formatEUR, bgnToEur, eurToBgn } from '@/lib/currency';
+import { getEffectiveVariantSizes } from '@/lib/productVariants';
 
 // Keeps the stored amount untouched when an EUR field was not really changed,
 // so re-saving a product cannot drift its price by a rounding cent.
@@ -588,9 +589,9 @@ export default function AdminPage() {
       specsObject.available_types = selectedTypes;
     }
 
-    // Build complete variants list from selections
-    const hasSizeVariants = subcategory === 'rings' || subcategory === 'bracelets' || subcategory === 'necklaces' || subcategory === 'earrings';
-    const effectiveSizes = hasSizeVariants ? selectedSizes : (selectedTypes.length > 0 ? ['one-size'] : []);
+    // Earrings can use S/M sizes, but color-only earrings keep their stock
+    // in a hidden one-size variant instead of becoming unavailable.
+    const effectiveSizes = getEffectiveVariantSizes(subcategory, selectedSizes, selectedTypes);
     
     const allVariants: Array<{ size: string; color: string; stock: number; price?: number | null; dbPrice?: number | null }> = [];
     for (const size of effectiveSizes) {
@@ -864,15 +865,20 @@ export default function AdminPage() {
                   {subcategory && (
                     <div className="md:col-span-2 space-y-4">
                       <div className="flex items-center justify-between">
-                        <Label>Варианти {(subcategory === 'rings' || subcategory === 'bracelets' || subcategory === 'necklaces') ? '(Размер + Цвят = Наличност)' : '(Цвят = Наличност)'}</Label>
+                        <Label>Варианти {(subcategory === 'rings' || subcategory === 'bracelets' || subcategory === 'necklaces' || (subcategory === 'earrings' && selectedSizes.length > 0)) ? '(Размер + Цвят = Наличност)' : '(Цвят = Наличност)'}</Label>
                       </div>
                       
                       {/* Size selection - only for rings, bracelets, necklaces */}
                       {(subcategory === 'rings' || subcategory === 'bracelets' || subcategory === 'necklaces' || subcategory === 'earrings') && (
                         <div className="space-y-2">
                           <Label className="text-sm text-muted-foreground">
-                            {subcategory === 'rings' ? 'Размери (3-10)' : subcategory === 'necklaces' ? 'Дължина (35-45 см)' : subcategory === 'earrings' ? 'Размер (S, M)' : 'Размери (14-21 см)'}
+                            {subcategory === 'rings' ? 'Размери (3-10)' : subcategory === 'necklaces' ? 'Дължина (35-45 см)' : subcategory === 'earrings' ? 'Размер (по избор: S, M)' : 'Размери (14-21 см)'}
                           </Label>
+                          {subcategory === 'earrings' && (
+                            <p className="text-xs text-muted-foreground">
+                              Без избран размер наличността се управлява само по цвят и клиентът няма да избира размер.
+                            </p>
+                          )}
                           <div className="flex flex-wrap gap-2 p-3 border border-input rounded-md bg-background">
                             {getSizeOptions(subcategory).map((size) => (
                               <button
@@ -1010,8 +1016,8 @@ export default function AdminPage() {
                         </div>
                       )}
 
-                      {/* Variant stock grid - without sizes (earrings, etc.) */}
-                      {!(subcategory === 'rings' || subcategory === 'bracelets' || subcategory === 'necklaces' || subcategory === 'earrings') && selectedTypes.length > 0 && (
+                      {/* Color-only stock, including earrings without optional S/M sizes */}
+                      {!(subcategory === 'rings' || subcategory === 'bracelets' || subcategory === 'necklaces' || (subcategory === 'earrings' && selectedSizes.length > 0)) && selectedTypes.length > 0 && (
                         <div className="space-y-3 border border-input rounded-md p-4 bg-muted/30">
                           <Label className="text-sm font-medium">Наличност по цвят</Label>
                           <div className="grid grid-cols-2 gap-3">
