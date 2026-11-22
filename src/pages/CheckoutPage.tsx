@@ -125,10 +125,19 @@ export default function CheckoutPage() {
     }
   };
 
-  const handleApplyDiscount = () => {
+  const handleApplyDiscount = async () => {
     setDiscountError("");
-    // Promo codes are paused: no code is active at the moment.
-    setDiscountError("Грешен код, опитайте отново!");
+    const { data, error } = await supabase.rpc("check_discount_code", { p_code: discountCode });
+    const found = Array.isArray(data) ? data[0] : null;
+    if (error || !found) {
+      setDiscountError("Грешен код, опитайте отново!");
+      return;
+    }
+    setAppliedDiscount({
+      code: found.code,
+      type: found.applies_to === "moissanite" ? "moissanite" : "all",
+      percent: found.percent,
+    });
   };
 
   const handleRemoveDiscount = () => {

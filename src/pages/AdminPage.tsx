@@ -15,6 +15,8 @@ import { Link } from 'react-router-dom';
 import type { User } from '@supabase/supabase-js';
 import { formatDualCurrency, formatEUR, bgnToEur, eurToBgn } from '@/lib/currency';
 import { getEffectiveVariantSizes } from '@/lib/productVariants';
+import DiscountCodesManager from '@/components/admin/DiscountCodesManager';
+import { Tag } from 'lucide-react';
 
 // Keeps the stored amount untouched when an EUR field was not really changed,
 // so re-saving a product cannot drift its price by a rounding cent.
@@ -757,7 +759,7 @@ export default function AdminPage() {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full max-w-lg grid-cols-3">
+          <TabsList className="grid w-full max-w-2xl grid-cols-4">
             <TabsTrigger value="products" className="gap-2">
               <ShoppingBag className="h-4 w-4" />
               Продукти
@@ -774,6 +776,10 @@ export default function AdminPage() {
                   {messages.filter(m => !m.is_read).length}
                 </span>
               )}
+            </TabsTrigger>
+            <TabsTrigger value="codes" className="gap-2">
+              <Tag className="h-4 w-4" />
+              Кодове
             </TabsTrigger>
           </TabsList>
 
@@ -1396,6 +1402,10 @@ export default function AdminPage() {
                 )}
               </CardContent>
             </Card>
+          </TabsContent>
+
+          <TabsContent value="codes" className="space-y-6">
+            <DiscountCodesManager />
           </TabsContent>
 
           <TabsContent value="messages" className="space-y-6">

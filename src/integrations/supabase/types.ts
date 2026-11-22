@@ -79,6 +79,33 @@ export type Database = {
         }
         Relationships: []
       }
+      discount_codes: {
+        Row: {
+          applies_to: string
+          code: string
+          created_at: string
+          id: string
+          is_active: boolean
+          percent: number
+        }
+        Insert: {
+          applies_to?: string
+          code: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          percent: number
+        }
+        Update: {
+          applies_to?: string
+          code?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          percent?: number
+        }
+        Relationships: []
+      }
       favorites: {
         Row: {
           created_at: string
@@ -346,6 +373,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      check_discount_code: {
+        Args: { p_code: string }
+        Returns: {
+          applies_to: string
+          code: string
+          percent: number
+        }[]
+      }
       decrement_product_stock: {
         Args: { p_product_id: string; p_quantity: number }
         Returns: undefined

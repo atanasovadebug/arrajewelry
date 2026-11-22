@@ -130,7 +130,22 @@ serve(async (req) => {
     let discountType: "all" | "moissanite" | null = null;
     let discountLabel = "";
 
-    // Promo codes are paused: no code is accepted server-side at the moment.
+    if (discountCode) {
+      const { data: codeRow } = await supabase
+        .from("discount_codes")
+        .select("code, percent, applies_to, is_active")
+        .eq("code", String(discountCode).trim().toLowerCase().replace(/\s+/g, ""))
+        .maybeSingle();
+      if (!codeRow || !codeRow.is_active) {
+        return new Response(JSON.stringify({ error: "Invalid discount code" }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 400,
+        });
+      }
+      discountPercent = codeRow.percent;
+      discountType = codeRow.applies_to === "moissanite" ? "moissanite" : "all";
+      discountLabel = `${codeRow.code.toUpperCase()} -${codeRow.percent}%`;
+    }
 
     // Validate URLs
     if (!successUrl || !cancelUrl || !validateUrl(successUrl) || !validateUrl(cancelUrl)) {
@@ -237,7 +252,7 @@ serve(async (req) => {
       discountAmountBGN = subtotalBGN * (discountPercent / 100);
     } else if (discountType === "moissanite") {
       const moissaniteTotal = items
-        .filter((item: CartItem) => item.category?.toLowerCase() === "moissanite")
+        .filter((item: CartItem) => isMoissaniteCategory(item.category))
         .reduce((sum: number, item: CartItem) => sum + item.price * item.quantity, 0);
       discountAmountBGN = moissaniteTotal * (discountPercent / 100);
     }
