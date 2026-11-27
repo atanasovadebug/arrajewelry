@@ -1,6 +1,19 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { getEffectiveVariantSizes } from '../src/lib/productVariants.ts';
+import { getEffectiveVariantSizes, getVariantSizeOptions } from '../src/lib/productVariants.ts';
+
+describe('getVariantSizeOptions', () => {
+  it('offers ring size 7.5 between 7 and 8', () => {
+    assert.deepEqual(getVariantSizeOptions('rings'), [
+      '3', '4', '4.5', '5', '5.5', '6', '6.5', '7', '7.5', '8', '9', '10',
+    ]);
+  });
+
+  it('offers the S/M earring sizes and no sizes for other subcategories', () => {
+    assert.deepEqual(getVariantSizeOptions('earrings'), ['S', 'M']);
+    assert.deepEqual(getVariantSizeOptions('handmade'), []);
+  });
+});
 
 describe('getEffectiveVariantSizes', () => {
   it('uses a hidden one-size variant for earrings without S/M sizes', () => {

@@ -14,7 +14,7 @@ import { Trash2, Plus, Upload, X, Edit2, ArrowLeft, Loader2, LogOut, Package, Sh
 import { Link } from 'react-router-dom';
 import type { User } from '@supabase/supabase-js';
 import { formatDualCurrency, formatEUR, bgnToEur, eurToBgn } from '@/lib/currency';
-import { getEffectiveVariantSizes } from '@/lib/productVariants';
+import { getEffectiveVariantSizes, getVariantSizeOptions } from '@/lib/productVariants';
 import DiscountCodesManager from '@/components/admin/DiscountCodesManager';
 import { Tag } from 'lucide-react';
 
@@ -124,20 +124,7 @@ export default function AdminPage() {
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
 
   // Predefined size options based on subcategory
-  const getSizeOptions = (sub: string) => {
-    switch (sub) {
-      case 'rings':
-        return ['3', '4', '4.5', '5', '5.5', '6', '6.5', '7', '8', '9', '10'];
-      case 'necklaces':
-        return ['35', '35.5', '36', '36.5', '37', '38', '39', '40', '41', '42', '43', '44', '45'];
-      case 'bracelets':
-        return ['14', '15', '15.5', '16', '16.5', '17', '18', '19', '20', '21'];
-      case 'earrings':
-        return ['S', 'M'];
-      default:
-        return [];
-    }
-  };
+  const getSizeOptions = (sub: string) => getVariantSizeOptions(sub);
   
   // Color/Finish options; the mixed finish is available only for earrings.
   const colorOptions = [
