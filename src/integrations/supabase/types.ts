@@ -23,6 +23,7 @@ export type Database = {
           session_id: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -59,6 +60,7 @@ export type Database = {
           name: string
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -88,6 +90,7 @@ export type Database = {
           is_active: boolean
           percent: number
         }
+        ComputedFields: never
         Insert: {
           applies_to?: string
           code: string
@@ -113,6 +116,7 @@ export type Database = {
           product_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -145,6 +149,7 @@ export type Database = {
           product_price: number
           quantity: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -190,7 +195,7 @@ export type Database = {
           notes: string | null
           payment_method: string
           session_id: string | null
-          shipping_address: Json
+          shipping_address: NonNullable<Json>
           shipping_cost: number
           status: string
           subtotal: number
@@ -198,6 +203,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           customer_email: string
@@ -207,7 +213,7 @@ export type Database = {
           notes?: string | null
           payment_method: string
           session_id?: string | null
-          shipping_address: Json
+          shipping_address: NonNullable<Json>
           shipping_cost?: number
           status?: string
           subtotal: number
@@ -224,7 +230,7 @@ export type Database = {
           notes?: string | null
           payment_method?: string
           session_id?: string | null
-          shipping_address?: Json
+          shipping_address?: NonNullable<Json>
           shipping_cost?: number
           status?: string
           subtotal?: number
@@ -245,6 +251,7 @@ export type Database = {
           stock: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           color: string
           created_at?: string
@@ -291,6 +298,7 @@ export type Database = {
           subcategory: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string
@@ -331,6 +339,7 @@ export type Database = {
           phone: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           full_name?: string | null
@@ -354,6 +363,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
