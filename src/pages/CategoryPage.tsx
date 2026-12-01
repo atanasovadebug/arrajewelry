@@ -27,6 +27,7 @@ const subcategoryNames: Record<string, string> = {
   earrings: "обеци",
   necklaces: "колиета",
   bracelets: "гривни",
+  pendants: "висулки",
 };
 
 // Map URL slugs to database category values

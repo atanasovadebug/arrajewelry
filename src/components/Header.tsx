@@ -12,37 +12,23 @@ import { cn } from "@/lib/utils";
 import { CartDrawer } from "./CartDrawer";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
+import { getProductSubcategories } from "@/lib/productCategories";
 
 const categories = [
   {
     name: "Ръчна изработка",
     href: "/category/handmade",
-    subcategories: [
-      { name: "Пръстени", slug: "rings" },
-      { name: "Обеци", slug: "earrings" },
-      { name: "Колиета", slug: "necklaces" },
-      { name: "Гривни", slug: "bracelets" },
-    ],
+    subcategories: getProductSubcategories('handmade').map(sub => ({ name: sub.label, slug: sub.value })),
   },
   {
     name: "Сребро",
     href: "/category/silver",
-    subcategories: [
-      { name: "Пръстени", slug: "rings" },
-      { name: "Обеци", slug: "earrings" },
-      { name: "Колиета", slug: "necklaces" },
-      { name: "Гривни", slug: "bracelets" },
-    ],
+    subcategories: getProductSubcategories('silver').map(sub => ({ name: sub.label, slug: sub.value })),
   },
   {
     name: "Мойсанит",
     href: "/category/moissanite",
-    subcategories: [
-      { name: "Пръстени", slug: "rings" },
-      { name: "Обеци", slug: "earrings" },
-      { name: "Колиета", slug: "necklaces" },
-      { name: "Гривни", slug: "bracelets" },
-    ],
+    subcategories: getProductSubcategories('moissanite').map(sub => ({ name: sub.label, slug: sub.value })),
   },
 ];
 

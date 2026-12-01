@@ -1,13 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
-
-const subcategories = [
-  { name: "Всички", path: "" },
-  { name: "Пръстени", path: "/rings" },
-  { name: "Обеци", path: "/earrings" },
-  { name: "Колиета", path: "/necklaces" },
-  { name: "Гривни", path: "/bracelets" },
-];
+import { getProductSubcategories } from "@/lib/productCategories";
 
 interface SubcategoryNavProps {
   basePath: string;
@@ -15,6 +8,11 @@ interface SubcategoryNavProps {
 
 export function SubcategoryNav({ basePath }: SubcategoryNavProps) {
   const location = useLocation();
+  const category = basePath.split('/').filter(Boolean).pop() ?? '';
+  const subcategories = [
+    { name: 'Всички', path: '' },
+    ...getProductSubcategories(category).map(sub => ({ name: sub.label, path: `/${sub.value}` })),
+  ];
 
   return (
     <nav className="flex flex-wrap gap-2 justify-center mb-8">

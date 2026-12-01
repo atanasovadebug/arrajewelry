@@ -17,6 +17,7 @@ import { formatDualCurrency, formatEUR, bgnToEur, eurToBgn } from '@/lib/currenc
 import { getEffectiveVariantSizes, getVariantSizeOptions } from '@/lib/productVariants';
 import DiscountCodesManager from '@/components/admin/DiscountCodesManager';
 import { Tag } from 'lucide-react';
+import { getProductSubcategories } from '@/lib/productCategories';
 
 // Keeps the stored amount untouched when an EUR field was not really changed,
 // so re-saving a product cannot drift its price by a rounding cent.
@@ -30,13 +31,6 @@ const categories = [
   { value: 'handmade', label: 'Ръчно изработени бижута' },
   { value: 'silver', label: 'Сребро' },
   { value: 'moissanite', label: 'Мойсанит' },
-];
-
-const subcategories = [
-  { value: 'rings', label: 'Пръстени' },
-  { value: 'earrings', label: 'Обеци' },
-  { value: 'necklaces', label: 'Колиета' },
-  { value: 'bracelets', label: 'Гривни' },
 ];
 
 interface Product {
@@ -824,7 +818,12 @@ export default function AdminPage() {
 
                   <div className="space-y-2">
                     <Label htmlFor="category">Категория *</Label>
-                    <Select value={category} onValueChange={setCategory}>
+                    <Select value={category} onValueChange={(value) => {
+                      setCategory(value);
+                      if (subcategory === 'pendants' && !getProductSubcategories(value).some(sub => sub.value === subcategory)) {
+                        setSubcategory('');
+                      }
+                    }}>
                       <SelectTrigger>
                         <SelectValue placeholder="Изберете категория" />
                       </SelectTrigger>
@@ -845,7 +844,7 @@ export default function AdminPage() {
                         <SelectValue placeholder="Изберете подкатегория" />
                       </SelectTrigger>
                       <SelectContent>
-                        {subcategories.map((sub) => (
+                        {getProductSubcategories(category).map((sub) => (
                           <SelectItem key={sub.value} value={sub.value}>
                             {sub.label}
                           </SelectItem>
