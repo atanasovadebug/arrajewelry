@@ -45,6 +45,7 @@ interface Product {
   stock: number;
   specifications: unknown;
   is_active: boolean | null;
+  exclude_from_discounts?: boolean;
 }
 
 interface Order {
@@ -106,6 +107,7 @@ export default function AdminPage() {
   const [description, setDescription] = useState('');
   const [price, setPrice] = useState('');
   const [originalPrice, setOriginalPrice] = useState('');
+  const [excludeFromDiscounts, setExcludeFromDiscounts] = useState(false);
   const [basePriceBGN, setBasePriceBGN] = useState<number | null>(null);
   const [baseOriginalPriceBGN, setBaseOriginalPriceBGN] = useState<number | null>(null);
   const [category, setCategory] = useState('');
@@ -418,6 +420,7 @@ export default function AdminPage() {
     setDescription('');
     setPrice('');
     setOriginalPrice('');
+    setExcludeFromDiscounts(false);
     setCategory('');
     setSubcategory('');
     setStock('0');
@@ -444,6 +447,7 @@ export default function AdminPage() {
     setOriginalPrice(product.original_price ? String(bgnToEur(product.original_price)) : '');
     setBasePriceBGN(product.price);
     setBaseOriginalPriceBGN(product.original_price ?? null);
+    setExcludeFromDiscounts(!!product.exclude_from_discounts);
     setCategory(product.category);
     setSubcategory(product.subcategory || '');
     setStock(product.stock.toString());
@@ -601,6 +605,7 @@ export default function AdminPage() {
       images,
       specifications: specsObject,
       is_active: true,
+      exclude_from_discounts: excludeFromDiscounts,
     };
 
     if (editingProduct) {
@@ -815,6 +820,19 @@ export default function AdminPage() {
                       />
                     </div>
                   </div>
+
+                  <label className="flex items-start gap-3 rounded-md border border-border p-3 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      className="mt-1 h-4 w-4"
+                      checked={excludeFromDiscounts}
+                      onChange={(e) => setExcludeFromDiscounts(e.target.checked)}
+                    />
+                    <span>
+                      <span className="font-medium">Без отстъпка от кодове</span>
+                      <span className="block text-sm text-muted-foreground">Кодовете за отстъпка няма да се прилагат за този продукт.</span>
+                    </span>
+                  </label>
 
                   <div className="space-y-2">
                     <Label htmlFor="category">Категория *</Label>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Layout } from "@/components/Layout";
 import { useCart } from "@/contexts/CartContext";
 import { Button } from "@/components/ui/button";
@@ -82,6 +82,18 @@ export default function CheckoutPage() {
     type: "all" | "moissanite";
     percent: number;
   } | null>(null);
+  const [excludedIds, setExcludedIds] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    const ids = Array.from(new Set(items.map((i) => i.productId)));
+    if (ids.length === 0) return;
+    supabase
+      .from("products")
+      .select("id")
+      .in("id", ids)
+      .eq("exclude_from_discounts", true)
+      .then(({ data }) => setExcludedIds(new Set((data || []).map((r) => r.id))));
+  }, [items]);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -148,10 +160,9 @@ export default function CheckoutPage() {
 
   // Calculate discount amount
   const discountAmount = appliedDiscount
-    ? appliedDiscount.type === "all"
-      ? subtotal * (appliedDiscount.percent / 100)
-      : items
-          .filter((item) => isMoissaniteCategory(item.category))
+    ? items
+          .filter((item) => !excludedIds.has(item.productId))
+          .filter((item) => appliedDiscount.type === "all" || isMoissaniteCategory(item.category))
           .reduce((sum, item) => sum + item.price * item.quantity, 0) *
         (appliedDiscount.percent / 100)
     : 0;

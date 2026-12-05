@@ -1,0 +1,1 @@
+ALTER TABLE public.products ADD COLUMN exclude_from_discounts boolean NOT NULL DEFAULT false;

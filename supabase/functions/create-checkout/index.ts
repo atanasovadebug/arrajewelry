@@ -183,12 +183,13 @@ serve(async (req) => {
       }
     }
 
+    const excludedProductIds = new Set<string>();
     // Never trust availability stored in the browser cart. Re-check the
     // current product/variant stock immediately before creating payment.
     for (const item of items) {
       const { data: product, error: productError } = await supabase
         .from("products")
-        .select("id, stock, is_active, product_variants(size, color, stock)")
+        .select("id, stock, is_active, exclude_from_discounts, product_variants(size, color, stock)")
         .eq("id", item.productId)
         .maybeSingle();
 
@@ -199,6 +200,7 @@ serve(async (req) => {
         });
       }
 
+      if (product.exclude_from_discounts) excludedProductIds.add(item.productId);
       const variants = Array.isArray(product.product_variants) ? product.product_variants : [];
       const availableStock = variants.length > 0
         ? variants.find((variant) => variant.size === item.size && variant.color === item.color)?.stock ?? 0
@@ -248,13 +250,12 @@ serve(async (req) => {
     
     // Calculate discount in BGN
     let discountAmountBGN = 0;
-    if (discountType === "all") {
-      discountAmountBGN = subtotalBGN * (discountPercent / 100);
-    } else if (discountType === "moissanite") {
-      const moissaniteTotal = items
-        .filter((item: CartItem) => isMoissaniteCategory(item.category))
+    if (discountType) {
+      const eligibleTotal = items
+        .filter((item: CartItem) => !excludedProductIds.has(item.productId))
+        .filter((item: CartItem) => discountType === "all" || isMoissaniteCategory(item.category))
         .reduce((sum: number, item: CartItem) => sum + item.price * item.quantity, 0);
-      discountAmountBGN = moissaniteTotal * (discountPercent / 100);
+      discountAmountBGN = eligibleTotal * (discountPercent / 100);
     }
 
     const discountedSubtotalBGN = subtotalBGN - discountAmountBGN;

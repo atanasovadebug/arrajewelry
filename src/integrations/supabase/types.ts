@@ -287,6 +287,7 @@ export type Database = {
           category: string
           created_at: string
           description: string | null
+          exclude_from_discounts: boolean
           id: string
           images: string[] | null
           is_active: boolean | null
@@ -303,6 +304,7 @@ export type Database = {
           category: string
           created_at?: string
           description?: string | null
+          exclude_from_discounts?: boolean
           id?: string
           images?: string[] | null
           is_active?: boolean | null
@@ -318,6 +320,7 @@ export type Database = {
           category?: string
           created_at?: string
           description?: string | null
+          exclude_from_discounts?: boolean
           id?: string
           images?: string[] | null
           is_active?: boolean | null
