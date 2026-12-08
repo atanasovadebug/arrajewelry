@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { FREE_SHIPPING_THRESHOLD_BGN, SHIPPING_COST_OFFICE_BGN, SHIPPING_COST_AUTOMAT_BGN, SHIPPING_COST_ADDRESS_BGN } from "@/lib/currency";
+import { FREE_SHIPPING_THRESHOLD_BGN, SHIPPING_COST_OFFICE_BGN, SHIPPING_COST_ADDRESS_BGN } from "@/lib/currency";
 
 export interface CartItem {
   id: string;
@@ -15,7 +15,7 @@ export interface CartItem {
   maxStock?: number;
 }
 
-export type ShippingMethod = "office" | "automat" | "address";
+export type ShippingMethod = "office" | "address";
 
 interface CartContextType {
   items: CartItem[];
@@ -109,7 +109,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const baseShippingCost = shippingMethod === "automat" ? SHIPPING_COST_AUTOMAT_BGN : shippingMethod === "address" ? SHIPPING_COST_ADDRESS_BGN : SHIPPING_COST_OFFICE_BGN;
+  const baseShippingCost = shippingMethod === "address" ? SHIPPING_COST_ADDRESS_BGN : SHIPPING_COST_OFFICE_BGN;
   const shippingCost = shippingMethod !== "address" && subtotal >= FREE_SHIPPING_THRESHOLD_BGN ? 0 : baseShippingCost;
   const total = subtotal + shippingCost;
 

@@ -33,7 +33,7 @@ interface CheckoutRequest {
     address: string;
     postalCode: string;
   };
-  shippingMethod?: "office" | "automat" | "address";
+  shippingMethod?: "office" | "address";
   notes?: string;
   discountCode?: string | null;
   successUrl: string;
@@ -242,7 +242,6 @@ serve(async (req) => {
     const EUR_TO_BGN_RATE = 1.9558;
     const FREE_SHIPPING_THRESHOLD_EUR = 150;
     const SHIPPING_COST_OFFICE_BGN = 2.81 * EUR_TO_BGN_RATE;
-    const SHIPPING_COST_AUTOMAT_BGN = 3.12;
     const SHIPPING_COST_ADDRESS_BGN = 7.48 * EUR_TO_BGN_RATE;
     
     // Calculate totals in BGN first
@@ -260,9 +259,9 @@ serve(async (req) => {
 
     const discountedSubtotalBGN = subtotalBGN - discountAmountBGN;
     const freeShippingThresholdBGN = FREE_SHIPPING_THRESHOLD_EUR * EUR_TO_BGN_RATE;
-    const baseShippingCostBGN = shippingMethod === "automat" ? SHIPPING_COST_AUTOMAT_BGN : shippingMethod === "address" ? SHIPPING_COST_ADDRESS_BGN : SHIPPING_COST_OFFICE_BGN;
+    const baseShippingCostBGN = shippingMethod === "address" ? SHIPPING_COST_ADDRESS_BGN : SHIPPING_COST_OFFICE_BGN;
     const shippingCostBGN = shippingMethod !== "address" && discountedSubtotalBGN >= freeShippingThresholdBGN ? 0 : baseShippingCostBGN;
-    const shippingLabel = shippingMethod === "automat" ? "Доставка Speedy Автомат" : shippingMethod === "address" ? "Доставка до адрес (Speedy)" : "Доставка до офис (Speedy)";
+    const shippingLabel = shippingMethod === "address" ? "Доставка до адрес (Speedy)" : "Доставка до офис (Speedy)";
 
     // Convert BGN prices to EUR for Stripe (BGN is no longer supported)
     const toEurCents = (bgnAmount: number) => Math.round((bgnAmount / EUR_TO_BGN_RATE) * 100);

@@ -6,12 +6,19 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useNavigate, Link } from "react-router-dom";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { CreditCard, ArrowLeft, ShoppingBag, Truck, Tag, Check, X } from "lucide-react";
 import { motion } from "framer-motion";
-import { formatDualCurrency, FREE_SHIPPING_THRESHOLD_EUR, FREE_SHIPPING_THRESHOLD_BGN, SHIPPING_TIME_INFO, SHIPPING_COST_OFFICE_BGN, SHIPPING_COST_AUTOMAT_BGN, SHIPPING_COST_ADDRESS_BGN } from "@/lib/currency";
+import { formatDualCurrency, FREE_SHIPPING_THRESHOLD_EUR, FREE_SHIPPING_THRESHOLD_BGN, SHIPPING_TIME_INFO, SHIPPING_COST_OFFICE_BGN, SHIPPING_COST_ADDRESS_BGN } from "@/lib/currency";
 import type { ShippingMethod } from "@/contexts/CartContext";
 import { SpeedyOfficeSelector, type SpeedyOffice } from "@/components/SpeedyOfficeSelector";
 
@@ -83,6 +90,16 @@ export default function CheckoutPage() {
     percent: number;
   } | null>(null);
   const [excludedIds, setExcludedIds] = useState<Set<string>>(new Set());
+
+  // One-time notice: locker delivery is temporarily suspended.
+  const [showLockerNotice, setShowLockerNotice] = useState(
+    () => sessionStorage.getItem("locker_notice_seen") !== "1"
+  );
+
+  const dismissLockerNotice = () => {
+    sessionStorage.setItem("locker_notice_seen", "1");
+    setShowLockerNotice(false);
+  };
 
   useEffect(() => {
     const ids = Array.from(new Set(items.map((i) => i.productId)));
@@ -187,13 +204,9 @@ export default function CheckoutPage() {
       return;
     }
 
-    // Validate office/automat selection
-    if ((shippingMethod === "office" || shippingMethod === "automat") && !selectedOffice) {
-      toast.error(
-        shippingMethod === "office"
-          ? "Моля, изберете Speedy офис от картата"
-          : "Моля, изберете Speedy автомат от картата"
-      );
+    // Validate office selection
+    if (shippingMethod === "office" && !selectedOffice) {
+      toast.error("Моля, изберете Speedy офис от картата");
       return;
     }
 
@@ -359,24 +372,6 @@ export default function CheckoutPage() {
                       </span>
                     </label>
 
-                    {/* Automat */}
-                    <label className={`flex items-center justify-between p-3 border rounded-lg cursor-pointer transition-colors ${shippingMethod === "automat" ? "border-primary bg-primary/5" : "hover:border-muted-foreground/50"}`}>
-                      <div className="flex items-center gap-3">
-                        <RadioGroupItem value="automat" />
-                        <div>
-                          <p className="font-medium text-sm">Speedy Автомат</p>
-                          <p className="text-xs text-muted-foreground">{SHIPPING_TIME_INFO}</p>
-                        </div>
-                      </div>
-                      <span className="font-semibold text-sm">
-                        {subtotal >= FREE_SHIPPING_THRESHOLD_BGN ? (
-                          <span className="text-green-600">Безплатна</span>
-                        ) : (
-                          formatDualCurrency(SHIPPING_COST_AUTOMAT_BGN)
-                        )}
-                      </span>
-                    </label>
-
                     {/* Address - always paid */}
                     <label className={`flex items-center justify-between p-3 border rounded-lg cursor-pointer transition-colors ${shippingMethod === "address" ? "border-primary bg-primary/5" : "hover:border-muted-foreground/50"}`}>
                       <div className="flex items-center gap-3">
@@ -391,11 +386,11 @@ export default function CheckoutPage() {
                   </RadioGroup>
                 </div>
 
-                {/* Speedy Widget for office/automat */}
-                {(shippingMethod === "office" || shippingMethod === "automat") && (
+                {/* Speedy Widget for office */}
+                {shippingMethod === "office" && (
                   <div className="mb-6">
                     <SpeedyOfficeSelector
-                      type={shippingMethod === "automat" ? "automat" : "office"}
+                      type="office"
                       selectedOffice={selectedOffice}
                       onSelect={setSelectedOffice}
                       onClear={() => setSelectedOffice(null)}
@@ -536,7 +531,7 @@ export default function CheckoutPage() {
 
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">
-                      Доставка ({shippingMethod === "automat" ? "Speedy Автомат" : shippingMethod === "office" ? "Speedy Офис" : "Speedy до адрес"})
+                      Доставка ({shippingMethod === "office" ? "Speedy Офис" : "Speedy до адрес"})
                     </span>
                     <span>
                       {adjustedShippingCost === 0 ? (
@@ -574,6 +569,28 @@ export default function CheckoutPage() {
           </div>
         </form>
       </div>
+
+      <Dialog
+        open={showLockerNotice}
+        onOpenChange={(open) => {
+          if (!open) dismissLockerNotice();
+        }}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="font-heading text-xl">
+              Доставка до автомати – временно спряна
+            </DialogTitle>
+            <DialogDescription className="text-sm leading-relaxed">
+              Временно не изпращаме поръчки до автомати на Speedy, защото те са постоянно заети.
+              Поръчките си остават с доставка до офис или до адрес.
+            </DialogDescription>
+          </DialogHeader>
+          <Button type="button" onClick={dismissLockerNotice} className="w-full">
+            Разбрах
+          </Button>
+        </DialogContent>
+      </Dialog>
     </Layout>
   );
 }
