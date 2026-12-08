@@ -91,15 +91,10 @@ export default function CheckoutPage() {
   } | null>(null);
   const [excludedIds, setExcludedIds] = useState<Set<string>>(new Set());
 
-  // One-time notice: locker delivery is temporarily suspended.
-  const [showLockerNotice, setShowLockerNotice] = useState(
-    () => sessionStorage.getItem("locker_notice_seen") !== "1"
-  );
+  // Notice shown when a customer tries to pick a parcel locker.
+  const [showLockerNotice, setShowLockerNotice] = useState(false);
 
-  const dismissLockerNotice = () => {
-    sessionStorage.setItem("locker_notice_seen", "1");
-    setShowLockerNotice(false);
-  };
+  const dismissLockerNotice = () => setShowLockerNotice(false);
 
   useEffect(() => {
     const ids = Array.from(new Set(items.map((i) => i.productId)));
@@ -371,6 +366,24 @@ export default function CheckoutPage() {
                         )}
                       </span>
                     </label>
+
+                    {/* Automat - temporarily suspended */}
+                    <button
+                      type="button"
+                      onClick={() => setShowLockerNotice(true)}
+                      className="flex w-full items-center justify-between p-3 border rounded-lg border-dashed opacity-80 transition-opacity hover:opacity-100"
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="h-4 w-4 shrink-0 rounded-full border border-input" />
+                        <div className="text-left">
+                          <p className="font-medium text-sm">Доставка до автомат (Speedy)</p>
+                          <p className="text-xs text-muted-foreground">
+                            Временно спряно – автоматите са постоянно заети
+                          </p>
+                        </div>
+                      </div>
+                      <span className="text-xs font-medium text-muted-foreground">Временно спряно</span>
+                    </button>
 
                     {/* Address - always paid */}
                     <label className={`flex items-center justify-between p-3 border rounded-lg cursor-pointer transition-colors ${shippingMethod === "address" ? "border-primary bg-primary/5" : "hover:border-muted-foreground/50"}`}>
